@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Top 5 Lists</title>
+  <style>
+    body { font-family: sans-serif; max-width: 600px; margin: 40px auto; padding: 20px; background: #f4f4f4; }
+    .card { background: white; padding: 20px; border-radius: 8px; margin-bottom: 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+    input { width: 100%; padding: 8px; margin: 5px 0 15px; box-sizing: border-box; }
+    button { background: #007bff; color: white; border: none; padding: 10px 15px; border-radius: 4px; cursor: pointer; width: 100%; }
+    button:hover { background: #0056b3; }
+    .error { color: red; font-size: 13px; margin-bottom: 10px; display: none; }
+    .names { text-align: center; margin-bottom: 20px; color: #555; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <h1 style="text-align:center;">Top 5 Lists</h1>
+  <p class="names">Vinh Chau &bull; Anish Suresh &bull; Vedanth Yellai &bull; Maverick Banigan</p>
+  <div class="card">
+    <h2>Create a Top 5 List</h2>
+    <input type="text" id="category" placeholder="Category (e.g., Sci-Fi Movies)">
+    <input type="text" id="item1" placeholder="1. First item">
+    <input type="text" id="item2" placeholder="2. Second item">
+    <input type="text" id="item3" placeholder="3. Third item">
+    <input type="text" id="item4" placeholder="4. Fourth item">
+    <input type="text" id="item5" placeholder="5. Fifth item">
+    <div class="error" id="error">Please fill out all fields.</div>
+    <button onclick="saveList()">Post My Top 5</button>
+  </div>
+  <h2>Latest Lists</h2>
+  <div id="feed"></div>
+  <script>
+    let lists = [];
+    function escape(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+    function saveList() {
+      const category = document.getElementById('category').value.trim();
+      const items = [1,2,3,4,5].map(n => document.getElementById('item' + n).value.trim());
+      const errorEl = document.getElementById('error');
+      if (!category || items.some(i => !i)) {
+        errorEl.style.display = 'block';
+        return;
+      }
+      errorEl.style.display = 'none';
+      lists.unshift({ category, items });
+      document.querySelectorAll('input').forEach(el => el.value = '');
+      renderFeed();
+    }
+    function renderFeed() {
+      const feedDiv = document.getElementById('feed');
+      if (lists.length === 0) {
+        feedDiv.innerHTML = '<p style="color: gray;">No lists yet — create one above!</p>';
+        return;
+      }
+      feedDiv.innerHTML = lists.map(list => `
+        <div class="card">
+          <h3>Top 5 ${escape(list.category)}</h3>
+          <ol>
+            ${list.items.map(item => `<li>${escape(item)}</li>`).join('')}
+          </ol>
+        </div>
+      `).join('');
+    }
+    renderFeed();
+  </script>
+</body>
+</html>
